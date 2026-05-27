@@ -1,13 +1,15 @@
 import os
 from stagehand import AsyncStagehand
+from dotenv import load_dotenv
 
+load_dotenv()
 
 class BrowserSession:
     def __init__(self):
         self.client = None
         self.session = None
 
-    async def get_session(self):
+    async def get_page(self):
         if self.client is None:
             self.client = AsyncStagehand( # instatiates the class
                 server="local",
@@ -33,6 +35,24 @@ browser_session = BrowserSession()
 
 
 async def navigate_to(url: str) -> str:
-    session = await browser_session.get_session()
-    await session.navigate(url=url)
+    page = await browser_session.get_page()
+    await page.navigate(url=url)
     return f"Navigated to {url}"
+
+
+async def click_element(instruction: str) -> str:
+    page = await browser_session.get_page()
+    result = await page.act(input=instruction)
+    return result.data.result.message
+
+
+if __name__ == "__main__":
+    import asyncio
+
+    async def test():
+        await navigate_to("https://google.com")
+        result = await click_element("click the search bar")
+        print(result)
+        await browser_session.close()
+
+    asyncio.run(test())
