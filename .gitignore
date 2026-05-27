@@ -9,3 +9,10 @@ wheels/
 # Virtual environments
 .venv
 .env
+
+# Claude
+CLAUDE.md
+
+# Reference docs
+stagehand_readme.md
+stagehand_docs.txt
