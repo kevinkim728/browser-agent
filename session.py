@@ -19,6 +19,7 @@ class BrowserSession:
             self.session = await self.client.sessions.start( # starts the browser
                 model_name="openai/gpt-5.4-mini",
                 browser={"type": "local", "launchOptions": {}},
+                verbose=0
             )
         return self.session
 
@@ -42,7 +43,13 @@ async def navigate_to(url: str) -> str:
 
 async def click_element(instruction: str) -> str:
     page = await browser_session.get_page()
-    result = await page.act(input=instruction)
+    result = await page.act(input=instruction, timeout=10000)
+    return result.data.result.message
+
+
+async def type_text(instruction: str) -> str:
+    page = await browser_session.get_page()
+    result = await page.act(input=instruction, timeout=10000)
     return result.data.result.message
 
 
@@ -51,8 +58,10 @@ if __name__ == "__main__":
 
     async def test():
         await navigate_to("https://google.com")
-        result = await click_element("click the search bar")
+        await click_element("click the search bar")
+        result = await type_text("type 'browser automation' into the search bar")
         print(result)
+        await asyncio.sleep(5)
         await browser_session.close()
 
     asyncio.run(test())
