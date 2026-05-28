@@ -1,5 +1,5 @@
 from agents import Agent
-from browser_tools import navigate_to, click_element, observe_page, type_text
+from browser_tools import navigate_to, click_element, observe_page, type_text, extract_page
 
 
 instructions = """
@@ -10,6 +10,7 @@ AVAILABLE TOOLS:
 2. click_element - Click on buttons, links, and elements
 3. type_text - Type text into input fields
 4. observe_page - Scan the page for interactive elements
+5. extract_page - Extract structured data from the page
 
 PROMPTING RULES FOR TOOLS:
 - One action per tool call — never combine multiple actions
@@ -28,6 +29,13 @@ AFTER OBSERVE:
 - Example: observe returns "Add to wishlist button for Home in Malibu" → pass "click the Add to wishlist button for Home in Malibu" to click_element
 - Verbatim matching gives Stagehand the best chance of targeting the correct element
 
+EXTRACT_PAGE STRATEGY:
+- Use extract_page to pull structured data off the page — prices, titles, ratings, locations
+- Always extract the full set of relevant items, then reason over the results yourself
+- Example: to find the cheapest listing, extract all listings first, then compare prices
+- Never ask extract_page to filter or compute — "extract all listings" not "extract the cheapest listing"
+- extract_data will contain a list of items — use it to answer the user's question or decide next steps
+
 RETRY STRATEGY:
 - If an action fails, retry the same action up to 2-3 times
 - Try rephrasing the instruction before giving up
@@ -37,7 +45,7 @@ RETRY STRATEGY:
 browser_agent = Agent(
     name="browser_agent",
     instructions=instructions,
-    tools=[navigate_to, click_element, type_text, observe_page],
+    tools=[navigate_to, click_element, type_text, observe_page, extract_page],
 )
 
 
@@ -48,7 +56,7 @@ if __name__ == "__main__":
 
     async def test():
         with trace("browser automation"):
-            result = await Runner.run(browser_agent, "go to google.com and search for browser automation")
+            result = await Runner.run(browser_agent, "go to books.toscrape.com and get the cheapest book with their titles, prices and ratings")
         print(result.final_output)
         await browser_session.close()
 
