@@ -52,3 +52,18 @@ async def type_text(instruction: str) -> ExecutionAction:
         page_changed=browser_session.page.url != url_before,
         action_taken=result.data.result.action_description,
     )
+
+
+@function_tool
+async def observe_page(instruction: str) -> ExecutionAction:
+    page = await browser_session.get_page()
+    result = await page.observe(instruction=instruction)
+    return ExecutionAction(
+        success=result.success,
+        action_type="observe",
+        current_url=browser_session.page.url,
+        page_title=await browser_session.page.title(),
+        instruction=instruction,
+        execution_details="Page observation completed",
+        observe_results=[item.description for item in result.data.result],
+    )

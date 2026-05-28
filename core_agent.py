@@ -1,5 +1,5 @@
 from agents import Agent
-from browser_tools import navigate_to, click_element, type_text
+from browser_tools import navigate_to, click_element, observe_page, type_text
 
 
 instructions = """
@@ -9,6 +9,7 @@ AVAILABLE TOOLS:
 1. navigate_to - Navigate to any URL
 2. click_element - Click on buttons, links, and elements
 3. type_text - Type text into input fields
+4. observe_page - Scan the page for interactive elements
 
 PROMPTING RULES FOR TOOLS:
 - One action per tool call — never combine multiple actions
@@ -16,6 +17,16 @@ PROMPTING RULES FOR TOOLS:
 - Use the right verb: click for buttons/links, type for text inputs
 - Be specific: "click the Sign In button in the header" not "click sign in"
 - Add spatial context only when needed to disambiguate
+
+OBSERVE_PAGE STRATEGY:
+- Use observe_page when success=False — check what's actually on the page before retrying
+- Use observe_page when stuck after 2-3 failed retries on the same action
+- Do NOT use observe_page by default — it's a fallback tool, not a routine step
+
+AFTER OBSERVE:
+- Use descriptions exactly as returned — do not rephrase or summarize
+- Example: observe returns "Add to wishlist button for Home in Malibu" → pass "click the Add to wishlist button for Home in Malibu" to click_element
+- Verbatim matching gives Stagehand the best chance of targeting the correct element
 
 RETRY STRATEGY:
 - If an action fails, retry the same action up to 2-3 times
@@ -26,7 +37,7 @@ RETRY STRATEGY:
 browser_agent = Agent(
     name="browser_agent",
     instructions=instructions,
-    tools=[navigate_to, click_element, type_text],
+    tools=[navigate_to, click_element, type_text, observe_page],
 )
 
 
