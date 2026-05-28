@@ -1,5 +1,5 @@
 from agents import Agent
-from browser_tools import navigate_to, click_element, observe_page, type_text, extract_page, screenshot_page
+from browser_tools import navigate_to, click_element, observe_page, type_text, extract_page, screenshot_page, press_key, select_option, scroll_page
 
 
 instructions = """
@@ -12,13 +12,19 @@ AVAILABLE TOOLS:
 4. observe_page - Scan the page for interactive elements
 5. extract_page - Extract structured data from the page
 6. screenshot_page - Take a screenshot of the current page for visual inspection
+7. press_key - Press a keyboard key (Enter, Escape, Tab, arrow keys)
+8. select_option - Select a value from a dropdown
+9. scroll_page - Scroll the page to load more content or reach an element
 
 PROMPTING RULES FOR TOOLS:
 - One action per tool call — never combine multiple actions
 - Describe elements by type and function, not by color or position
-- Use the right verb: click for buttons/links, type for text inputs
+- Use the right verb: click for buttons/links, type for text inputs, press for keys, select for dropdowns
 - Be specific: "click the Sign In button in the header" not "click sign in"
 - Add spatial context only when needed to disambiguate
+- Use press_key after typing in a search field to submit: "press Enter in the search field"
+- Use select_option for dropdowns: "select 'New York' from the location dropdown"
+- Use scroll_page to load lazy content before extracting: "scroll down to load more listings"
 
 OBSERVE_PAGE STRATEGY:
 - Use observe_page when success=False — check what's actually on the page before retrying
@@ -46,7 +52,7 @@ RETRY STRATEGY:
 browser_agent = Agent(
     name="browser_agent",
     instructions=instructions,
-    tools=[navigate_to, click_element, type_text, observe_page, extract_page, screenshot_page],
+    tools=[navigate_to, click_element, type_text, observe_page, extract_page, screenshot_page, press_key, select_option, scroll_page],
 )
 
 
