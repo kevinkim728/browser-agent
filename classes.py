@@ -1,5 +1,5 @@
 from pydantic import BaseModel, Field
-from typing import Optional, Any
+from typing import Optional, Any, List
 
 
 class ExecutionAction(BaseModel):
@@ -10,5 +10,6 @@ class ExecutionAction(BaseModel):
     instruction: str = Field(description="The natural language instruction that was executed")
     execution_details: str = Field(description="What Stagehand actually did — check this when success is False")
     page_changed: bool = Field(False, description="Whether the URL changed as a result of this action")
-    result_data: Optional[Any] = Field(None, description="Returned data — populated by observe and extract actions")
+    observe_results: Optional[List[str]] = Field(None, description="List of interactive elements found on the page — populated by observe_page")
+    extract_data: Optional[Any] = Field(None, description="Structured data extracted from the page — populated by extract_page")
     action_taken: Optional[str] = Field(None, description="The specific DOM action Stagehand performed")
