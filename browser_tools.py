@@ -86,6 +86,58 @@ async def extract_page(instruction: str) -> ExecutionAction:
 
 
 @function_tool
+async def press_key(instruction: str) -> ExecutionAction:
+    page = await browser_session.get_page()
+    url_before = browser_session.page.url
+    result = await page.act(input=instruction, timeout=10000)
+    await browser_session.page.wait_for_load_state("networkidle")
+    return ExecutionAction(
+        success=result.data.result.success,
+        action_type="press",
+        current_url=browser_session.page.url,
+        page_title=await browser_session.page.title(),
+        instruction=instruction,
+        execution_details=result.data.result.message,
+        page_changed=browser_session.page.url != url_before,
+        action_taken=result.data.result.action_description,
+    )
+
+
+@function_tool
+async def select_option(instruction: str) -> ExecutionAction:
+    page = await browser_session.get_page()
+    url_before = browser_session.page.url
+    result = await page.act(input=instruction, timeout=10000)
+    await browser_session.page.wait_for_load_state("networkidle")
+    return ExecutionAction(
+        success=result.data.result.success,
+        action_type="select",
+        current_url=browser_session.page.url,
+        page_title=await browser_session.page.title(),
+        instruction=instruction,
+        execution_details=result.data.result.message,
+        page_changed=browser_session.page.url != url_before,
+        action_taken=result.data.result.action_description,
+    )
+
+
+@function_tool
+async def scroll_page(instruction: str) -> ExecutionAction:
+    page = await browser_session.get_page()
+    result = await page.act(input=instruction, timeout=10000)
+    await browser_session.page.wait_for_load_state("networkidle")
+    return ExecutionAction(
+        success=result.data.result.success,
+        action_type="scroll",
+        current_url=browser_session.page.url,
+        page_title=await browser_session.page.title(),
+        instruction=instruction,
+        execution_details=result.data.result.message,
+        action_taken=result.data.result.action_description,
+    )
+
+
+@function_tool
 async def screenshot_page() -> ToolOutputImage:
     screenshot_bytes = await browser_session.page.screenshot()
     base64_image = base64.b64encode(screenshot_bytes).decode("utf-8")
