@@ -1,6 +1,6 @@
 from agents import function_tool
 from session import browser_session
-from classes import ExecutionAction
+from classes import ExecutionAction, ExtractedData
 
 
 @function_tool
@@ -66,4 +66,19 @@ async def observe_page(instruction: str) -> ExecutionAction:
         instruction=instruction,
         execution_details="Page observation completed",
         observe_results=[item.description for item in result.data.result],
+    )
+
+
+@function_tool
+async def extract_page(instruction: str) -> ExecutionAction:
+    page = await browser_session.get_page()
+    result = await page.extract(instruction=instruction, schema=ExtractedData, options={"timeout": 10000})
+    return ExecutionAction(
+        success=result.success,
+        action_type="extract",
+        current_url=browser_session.page.url,
+        page_title=await browser_session.page.title(),
+        instruction=instruction,
+        execution_details="Page extraction completed",
+        extract_data=result.data.result.items,
     )
