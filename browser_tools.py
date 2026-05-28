@@ -1,23 +1,54 @@
 from agents import function_tool
 from session import browser_session
+from classes import ExecutionAction
 
 
 @function_tool
-async def navigate_to(url: str) -> str:
+async def navigate_to(url: str) -> ExecutionAction:
     page = await browser_session.get_page()
-    await page.navigate(url=url)
-    return f"Navigated to {url}"
+    result = await page.navigate(url=url)
+    return ExecutionAction(
+        success=result.success,
+        action_type="navigate",
+        current_url=browser_session.page.url,
+        page_title=await browser_session.page.title(),
+        instruction=url,
+        execution_details=f"Navigated to {url}",
+        page_changed=True,
+    )
 
 
 @function_tool
-async def click_element(instruction: str) -> str:
+async def click_element(instruction: str) -> ExecutionAction:
     page = await browser_session.get_page()
+    url_before = browser_session.page.url
     result = await page.act(input=instruction, timeout=10000)
-    return result.data.result.message
+    await browser_session.page.wait_for_load_state("networkidle")
+    return ExecutionAction(
+        success=result.data.result.success,
+        action_type="click",
+        current_url=browser_session.page.url,
+        page_title=await browser_session.page.title(),
+        instruction=instruction,
+        execution_details=result.data.result.message,
+        page_changed=browser_session.page.url != url_before,
+        action_taken=result.data.result.action_description,
+    )
 
 
 @function_tool
-async def type_text(instruction: str) -> str:
+async def type_text(instruction: str) -> ExecutionAction:
     page = await browser_session.get_page()
+    url_before = browser_session.page.url
     result = await page.act(input=instruction, timeout=10000)
-    return result.data.result.message
+    await browser_session.page.wait_for_load_state("networkidle")
+    return ExecutionAction(
+        success=result.data.result.success,
+        action_type="type",
+        current_url=browser_session.page.url,
+        page_title=await browser_session.page.title(),
+        instruction=instruction,
+        execution_details=result.data.result.message,
+        page_changed=browser_session.page.url != url_before,
+        action_taken=result.data.result.action_description,
+    )
