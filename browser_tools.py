@@ -8,6 +8,7 @@ from classes import ExecutionAction, ExtractedData
 async def navigate_to(url: str) -> ExecutionAction:
     page = await browser_session.get_page()
     result = await page.navigate(url=url)
+    await browser_session.page.wait_for_load_state("networkidle")
     return ExecutionAction(
         success=result.success,
         action_type="navigate",
