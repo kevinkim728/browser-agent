@@ -1,4 +1,5 @@
-from agents import function_tool
+import base64
+from agents import function_tool, ToolOutputImage
 from session import browser_session
 from classes import ExecutionAction, ExtractedData
 
@@ -82,3 +83,10 @@ async def extract_page(instruction: str) -> ExecutionAction:
         execution_details="Page extraction completed",
         extract_data=result.data.result.items,
     )
+
+
+@function_tool
+async def screenshot_page() -> ToolOutputImage:
+    screenshot_bytes = await browser_session.page.screenshot()
+    base64_image = base64.b64encode(screenshot_bytes).decode("utf-8")
+    return ToolOutputImage(image_url=f"data:image/png;base64,{base64_image}")
