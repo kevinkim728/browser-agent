@@ -74,6 +74,7 @@ async def observe_page(instruction: str) -> ExecutionAction:
 @function_tool
 async def extract_page(instruction: str) -> ExecutionAction:
     page = await browser_session.get_page()
+    await browser_session.page.wait_for_load_state("networkidle")
     result = await page.extract(instruction=instruction, schema=ExtractedData, options={"timeout": 10000})
     return ExecutionAction(
         success=result.success,
