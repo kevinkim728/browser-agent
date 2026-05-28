@@ -1,29 +1,14 @@
-from agents import Agent, function_tool
-from session import navigate_to, click_element, type_text
-
-
-@function_tool
-async def navigate(url: str) -> str:
-    return await navigate_to(url)
-
-
-@function_tool
-async def click(instruction: str) -> str:
-    return await click_element(instruction)
-
-
-@function_tool
-async def type(instruction: str) -> str:
-    return await type_text(instruction)
+from agents import Agent
+from browser_tools import navigate_to, click_element, type_text
 
 
 instructions = """
 You are a browser automation agent that completes web tasks step by step.
 
 AVAILABLE TOOLS:
-1. navigate - Navigate to any URL
-2. click - Click on buttons, links, and elements
-3. type - Type text into input fields
+1. navigate_to - Navigate to any URL
+2. click_element - Click on buttons, links, and elements
+3. type_text - Type text into input fields
 
 PROMPTING RULES FOR TOOLS:
 - One action per tool call — never combine multiple actions
@@ -41,7 +26,7 @@ RETRY STRATEGY:
 browser_agent = Agent(
     name="browser_agent",
     instructions=instructions,
-    tools=[navigate, click, type],
+    tools=[navigate_to, click_element, type_text],
 )
 
 
