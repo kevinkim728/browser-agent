@@ -1,5 +1,5 @@
 from agents import Agent
-from browser_tools import navigate_to, click_element, observe_page, type_text, extract_page
+from browser_tools import navigate_to, click_element, observe_page, type_text, extract_page, screenshot_page
 
 
 instructions = """
@@ -11,6 +11,7 @@ AVAILABLE TOOLS:
 3. type_text - Type text into input fields
 4. observe_page - Scan the page for interactive elements
 5. extract_page - Extract structured data from the page
+6. screenshot_page - Take a screenshot of the current page for visual inspection
 
 PROMPTING RULES FOR TOOLS:
 - One action per tool call — never combine multiple actions
@@ -45,7 +46,7 @@ RETRY STRATEGY:
 browser_agent = Agent(
     name="browser_agent",
     instructions=instructions,
-    tools=[navigate_to, click_element, type_text, observe_page, extract_page],
+    tools=[navigate_to, click_element, type_text, observe_page, extract_page, screenshot_page],
 )
 
 
@@ -56,7 +57,7 @@ if __name__ == "__main__":
 
     async def test():
         with trace("browser automation"):
-            result = await Runner.run(browser_agent, "go to books.toscrape.com and get the cheapest book with their titles, prices and ratings")
+            result = await Runner.run(browser_agent, "go to airbnb.com, take a screenshot and describe what you see")
         print(result.final_output)
         await browser_session.close()
 
