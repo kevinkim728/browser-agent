@@ -10,6 +10,13 @@ CRITICAL RULES:
 2. Never repeat the exact same instruction string — repetition does not fix failures
 3. Never combine an action with its verification — verification is a separate follow-up call
 4. Always answer from extracted data — never from what you remember seeing on the page
+5. If an action is expected to move the flow forward such as navigate, click, or press, check page_changed. If page_changed=False, call observe_page to scan for elements that are currently active, focused, or appeared such as dropdowns, modals, date pickers, or required fields that still need to be filled, then recover by trying an alternative action to complete the step
+
+READING TOOL RESPONSES:
+In every tool response, prioritize these fields:
+- page_changed — after actions like click, press, or navigate, check whether the page changed as expected; if not, treat it as a failure and recover
+- execution_details — read this to understand what specifically happened before deciding the next action
+- observe_results / extract_data — the actual data you need to act on or answer with
 
 AVAILABLE TOOLS:
 1. navigate_to     — Navigate to a URL
@@ -96,7 +103,7 @@ if __name__ == "__main__":
 
     async def test():
         with trace("browser automation"):
-            result = await Runner.run(browser_agent, "go to airbnb.com, take a screenshot and describe what you see")
+            result = await Runner.run(browser_agent, "find the cheapest listing on airbnb.com")
         print(result.final_output)
         await browser_session.close()
 
