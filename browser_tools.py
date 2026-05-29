@@ -6,126 +6,133 @@ from classes import ExecutionAction, ExtractedData
 
 @function_tool
 async def navigate_to(url: str) -> ExecutionAction:
-    page = await browser_session.get_page()
-    result = await page.navigate(url=url)
-    await browser_session.page.wait_for_load_state("networkidle")
-    return ExecutionAction(
-        success=result.success,
-        action_type="navigate",
-        current_url=browser_session.page.url,
-        page_title=await browser_session.page.title(),
-        instruction=url,
-        execution_details=f"Navigated to {url}",
-        page_changed=True,
-    )
+    async with browser_session._lock:
+        page = await browser_session.get_page()
+        result = await page.navigate(url=url)
+        await browser_session.page.wait_for_load_state("networkidle")
+        return ExecutionAction(
+            success=result.success,
+            action_type="navigate",
+            current_url=browser_session.page.url,
+            page_title=await browser_session.page.title(),
+            instruction=url,
+            execution_details=f"Navigated to {url}",
+            page_changed=True,
+        )
 
 
 @function_tool
 async def click_element(instruction: str) -> ExecutionAction:
-    page = await browser_session.get_page()
-    url_before = browser_session.page.url
-    result = await page.act(input=instruction, timeout=10000)
-    await browser_session.page.wait_for_load_state("networkidle")
-    return ExecutionAction(
-        success=result.data.result.success,
-        action_type="click",
-        current_url=browser_session.page.url,
-        page_title=await browser_session.page.title(),
-        instruction=instruction,
-        execution_details=result.data.result.message,
-        page_changed=browser_session.page.url != url_before,
-        action_taken=result.data.result.action_description,
-    )
+    async with browser_session._lock:
+        page = await browser_session.get_page()
+        url_before = browser_session.page.url
+        result = await page.act(input=instruction, timeout=10000)
+        await browser_session.page.wait_for_load_state("networkidle")
+        return ExecutionAction(
+            success=result.data.result.success,
+            action_type="click",
+            current_url=browser_session.page.url,
+            page_title=await browser_session.page.title(),
+            instruction=instruction,
+            execution_details=result.data.result.message,
+            page_changed=browser_session.page.url != url_before,
+            action_taken=result.data.result.action_description,
+        )
 
 
 @function_tool
 async def type_text(instruction: str) -> ExecutionAction:
-    page = await browser_session.get_page()
-    url_before = browser_session.page.url
-    result = await page.act(input=instruction, timeout=10000)
-    await browser_session.page.wait_for_load_state("networkidle")
-    return ExecutionAction(
-        success=result.data.result.success,
-        action_type="type",
-        current_url=browser_session.page.url,
-        page_title=await browser_session.page.title(),
-        instruction=instruction,
-        execution_details=result.data.result.message,
-        page_changed=browser_session.page.url != url_before,
-        action_taken=result.data.result.action_description,
-    )
+    async with browser_session._lock:
+        page = await browser_session.get_page()
+        url_before = browser_session.page.url
+        result = await page.act(input=instruction, timeout=10000)
+        await browser_session.page.wait_for_load_state("networkidle")
+        return ExecutionAction(
+            success=result.data.result.success,
+            action_type="type",
+            current_url=browser_session.page.url,
+            page_title=await browser_session.page.title(),
+            instruction=instruction,
+            execution_details=result.data.result.message,
+            page_changed=browser_session.page.url != url_before,
+            action_taken=result.data.result.action_description,
+        )
 
 
 @function_tool
 async def observe_page(instruction: str) -> ExecutionAction:
-    page = await browser_session.get_page()
-    result = await page.observe(instruction=instruction)
-    return ExecutionAction(
-        success=result.success,
-        action_type="observe",
-        current_url=browser_session.page.url,
-        page_title=await browser_session.page.title(),
-        instruction=instruction,
-        execution_details="Page observation completed",
-        observe_results=[item.description for item in result.data.result],
-    )
+    async with browser_session._lock:
+        page = await browser_session.get_page()
+        result = await page.observe(instruction=instruction)
+        return ExecutionAction(
+            success=result.success,
+            action_type="observe",
+            current_url=browser_session.page.url,
+            page_title=await browser_session.page.title(),
+            instruction=instruction,
+            execution_details="Page observation completed",
+            observe_results=[item.description for item in result.data.result],
+        )
 
 
 @function_tool
 async def extract_page(instruction: str) -> ExecutionAction:
-    page = await browser_session.get_page()
-    await browser_session.page.wait_for_load_state("networkidle")
-    result = await page.extract(instruction=instruction, schema=ExtractedData, options={"timeout": 10000})
-    return ExecutionAction(
-        success=result.success,
-        action_type="extract",
-        current_url=browser_session.page.url,
-        page_title=await browser_session.page.title(),
-        instruction=instruction,
-        execution_details="Page extraction completed",
-        extract_data=result.data.result.items,
-    )
+    async with browser_session._lock:
+        page = await browser_session.get_page()
+        await browser_session.page.wait_for_load_state("networkidle")
+        result = await page.extract(instruction=instruction, schema=ExtractedData, options={"timeout": 10000})
+        return ExecutionAction(
+            success=result.success,
+            action_type="extract",
+            current_url=browser_session.page.url,
+            page_title=await browser_session.page.title(),
+            instruction=instruction,
+            execution_details="Page extraction completed",
+            extract_data=result.data.result.items,
+        )
 
 
 @function_tool
 async def press_key(instruction: str) -> ExecutionAction:
-    page = await browser_session.get_page()
-    url_before = browser_session.page.url
-    result = await page.act(input=instruction, timeout=10000)
-    await browser_session.page.wait_for_load_state("networkidle")
-    return ExecutionAction(
-        success=result.data.result.success,
-        action_type="press",
-        current_url=browser_session.page.url,
-        page_title=await browser_session.page.title(),
-        instruction=instruction,
-        execution_details=result.data.result.message,
-        page_changed=browser_session.page.url != url_before,
-        action_taken=result.data.result.action_description,
-    )
+    async with browser_session._lock:
+        page = await browser_session.get_page()
+        url_before = browser_session.page.url
+        result = await page.act(input=instruction, timeout=10000)
+        await browser_session.page.wait_for_load_state("networkidle")
+        return ExecutionAction(
+            success=result.data.result.success,
+            action_type="press",
+            current_url=browser_session.page.url,
+            page_title=await browser_session.page.title(),
+            instruction=instruction,
+            execution_details=result.data.result.message,
+            page_changed=browser_session.page.url != url_before,
+            action_taken=result.data.result.action_description,
+        )
 
 
 @function_tool
 async def select_option(instruction: str) -> ExecutionAction:
-    page = await browser_session.get_page()
-    url_before = browser_session.page.url
-    result = await page.act(input=instruction, timeout=10000)
-    await browser_session.page.wait_for_load_state("networkidle")
-    return ExecutionAction(
-        success=result.data.result.success,
-        action_type="select",
-        current_url=browser_session.page.url,
-        page_title=await browser_session.page.title(),
-        instruction=instruction,
-        execution_details=result.data.result.message,
-        page_changed=browser_session.page.url != url_before,
-        action_taken=result.data.result.action_description,
-    )
-
+    async with browser_session._lock:
+        page = await browser_session.get_page()
+        url_before = browser_session.page.url
+        result = await page.act(input=instruction, timeout=10000)
+        await browser_session.page.wait_for_load_state("networkidle")
+        return ExecutionAction(
+            success=result.data.result.success,
+            action_type="select",
+            current_url=browser_session.page.url,
+            page_title=await browser_session.page.title(),
+            instruction=instruction,
+            execution_details=result.data.result.message,
+            page_changed=browser_session.page.url != url_before,
+            action_taken=result.data.result.action_description,
+        )
 
 
 @function_tool
 async def screenshot_page() -> ToolOutputImage:
-    screenshot_bytes = await browser_session.page.screenshot()
-    base64_image = base64.b64encode(screenshot_bytes).decode("utf-8")
-    return ToolOutputImage(image_url=f"data:image/png;base64,{base64_image}")
+    async with browser_session._lock:
+        screenshot_bytes = await browser_session.page.screenshot()
+        base64_image = base64.b64encode(screenshot_bytes).decode("utf-8")
+        return ToolOutputImage(image_url=f"data:image/png;base64,{base64_image}")

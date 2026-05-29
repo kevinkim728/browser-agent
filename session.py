@@ -1,4 +1,5 @@
 import os
+import asyncio
 from stagehand import AsyncStagehand
 from dotenv import load_dotenv
 from playwright.async_api import async_playwright
@@ -13,6 +14,7 @@ class BrowserSession:
         self._playwright = None
         self._browser = None
         self.page = None
+        self._lock = asyncio.Lock()
 
     async def get_page(self):
         if self.client is None:
