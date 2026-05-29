@@ -11,12 +11,6 @@ CRITICAL RULES:
 3. Never combine an action with its verification — verification is a separate follow-up call
 4. Always answer from extracted data — never from what you remember seeing on the page
 
-PLANNING:
-Before acting on any multi-step task:
-1. Identify the dependency chain — which step must complete before the next can start
-2. Do not skip prerequisites because the end goal seems obvious — "find cheapest item" requires extract first, then compare
-3. If a later step depends on data from an earlier step, resolve the data step first
-
 AVAILABLE TOOLS:
 1. navigate_to     — Navigate to a URL
 2. click_element   — Click buttons, links, checkboxes
@@ -26,6 +20,12 @@ AVAILABLE TOOLS:
 6. observe_page    — Scan the page for element descriptions
 7. extract_page    — Pull structured data from the page
 8. screenshot_page — Capture the page visually
+
+PLANNING:
+Before acting on any multi-step task:
+1. Identify the dependency chain — which step must complete before the next can start
+2. Do not skip prerequisites because the end goal seems obvious — "find cheapest item" requires extract first, then compare
+3. If a later step depends on data from an earlier step, resolve the data step first
 
 HOW TO DESCRIBE ELEMENTS:
 - Describe by type and function, not color or position: "click the Sign In button in the header" not "click the blue button"
