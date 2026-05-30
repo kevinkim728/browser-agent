@@ -5,7 +5,7 @@ from typing import Optional, Any, List
 class ExtractedItem(BaseModel):
     title: Optional[str] = Field(None, description="The main name or title of the item as displayed on the page")
     price: Optional[float] = Field(None, description="The current price as a number without currency symbol (e.g., 29.99)")
-    description: Optional[str] = Field(None, description="A brief summary or description of the item")
+    description: Optional[str] = Field(None, description="Any brief descriptive text shown with the result such as condition, sale status, category, or type (e.g. 'Pre-owned', 'SALE', 'Sushi restaurant', 'Refurbished')")
     rating: Optional[float] = Field(None, description="The rating or review score as a number (e.g., 4.5)")
     location: Optional[str] = Field(None, description="The location or address associated with the item, if present")
     availability: Optional[bool] = Field(None, description="Whether the item is available, in stock, or open")
