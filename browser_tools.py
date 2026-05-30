@@ -12,6 +12,7 @@ async def navigate_to(url: str) -> ExecutionAction:
             page = await browser_session.get_page()
             result = await page.navigate(url=url)
             await browser_session.page.wait_for_load_state("load")
+            print(f"\n[navigate] {url}")
             return ExecutionAction(
                 success=result.success,
                 action_type="navigate",
@@ -22,6 +23,7 @@ async def navigate_to(url: str) -> ExecutionAction:
                 page_changed=True,
             )
         except Exception as e:
+            print(f"\n[navigate] {url} — ERROR: {e}")
             return ExecutionAction(
                 success=False,
                 action_type="navigate",
@@ -41,6 +43,9 @@ async def click_element(instruction: str) -> ExecutionAction:
             result = await page.act(input=instruction, timeout=10000)
             await browser_session.page.wait_for_load_state("load")
             await asyncio.sleep(0.5)
+            page_changed = browser_session.page.url != url_before
+            print(f"\n[click] \"{instruction}\"")
+            print(f"  → {result.data.result.action_description}  (page changed: {'yes' if page_changed else 'no'})")
             return ExecutionAction(
                 success=result.data.result.success,
                 action_type="click",
@@ -48,10 +53,11 @@ async def click_element(instruction: str) -> ExecutionAction:
                 page_title=await browser_session.page.title(),
                 instruction=instruction,
                 execution_details=result.data.result.message,
-                page_changed=browser_session.page.url != url_before,
+                page_changed=page_changed,
                 action_taken=result.data.result.action_description,
             )
         except Exception as e:
+            print(f"\n[click] \"{instruction}\" — ERROR: {e}")
             return ExecutionAction(
                 success=False,
                 action_type="click",
@@ -71,6 +77,9 @@ async def type_text(instruction: str) -> ExecutionAction:
             result = await page.act(input=instruction, timeout=10000)
             await browser_session.page.wait_for_load_state("load")
             await asyncio.sleep(0.5)
+            page_changed = browser_session.page.url != url_before
+            print(f"\n[type] \"{instruction}\"")
+            print(f"  → {result.data.result.action_description}  (page changed: {'yes' if page_changed else 'no'})")
             return ExecutionAction(
                 success=result.data.result.success,
                 action_type="type",
@@ -78,10 +87,11 @@ async def type_text(instruction: str) -> ExecutionAction:
                 page_title=await browser_session.page.title(),
                 instruction=instruction,
                 execution_details=result.data.result.message,
-                page_changed=browser_session.page.url != url_before,
+                page_changed=page_changed,
                 action_taken=result.data.result.action_description,
             )
         except Exception as e:
+            print(f"\n[type] \"{instruction}\" — ERROR: {e}")
             return ExecutionAction(
                 success=False,
                 action_type="type",
@@ -99,6 +109,12 @@ async def observe_page(instruction: str) -> ExecutionAction:
         try:
             page = await browser_session.get_page()
             result = await page.observe(instruction=instruction)
+            descriptions = [item.description for item in result.data.result]
+            print(f"\n[observe] \"{instruction}\"")
+            for d in descriptions[:10]:
+                print(f"  · {d}")
+            if len(descriptions) > 10:
+                print(f"  · ... ({len(descriptions) - 10} more)")
             return ExecutionAction(
                 success=result.success,
                 action_type="observe",
@@ -106,9 +122,10 @@ async def observe_page(instruction: str) -> ExecutionAction:
                 page_title=await browser_session.page.title(),
                 instruction=instruction,
                 execution_details="Page observation completed",
-                observe_results=[item.description for item in result.data.result],
+                observe_results=descriptions,
             )
         except Exception as e:
+            print(f"\n[observe] \"{instruction}\" — ERROR: {e}")
             return ExecutionAction(
                 success=False,
                 action_type="observe",
@@ -128,6 +145,15 @@ async def extract_page(instruction: str) -> ExecutionAction:
             await browser_session.page.wait_for_load_state("load")
             await asyncio.sleep(1.5)
             result = await page.extract(instruction=instruction, schema=ExtractedData, options={"timeout": 20000})
+            items = result.data.result.items
+            print(f"\n[extract] \"{instruction}\"")
+            print(f"  items: {len(items)}")
+            for item in items[:10]:
+                price_str = f"${item.price}" if item.price is not None else "no price"
+                url_str = item.url or "no url"
+                print(f"  · {item.title} | {price_str} | {url_str}")
+            if len(items) > 10:
+                print(f"  · ... ({len(items) - 10} more)")
             return ExecutionAction(
                 success=result.success,
                 action_type="extract",
@@ -135,9 +161,10 @@ async def extract_page(instruction: str) -> ExecutionAction:
                 page_title=await browser_session.page.title(),
                 instruction=instruction,
                 execution_details="Page extraction completed",
-                extract_data=result.data.result.items,
+                extract_data=items,
             )
         except Exception as e:
+            print(f"\n[extract] \"{instruction}\" — ERROR: {e}")
             return ExecutionAction(
                 success=False,
                 action_type="extract",
@@ -157,6 +184,9 @@ async def press_key(instruction: str) -> ExecutionAction:
             result = await page.act(input=instruction, timeout=10000)
             await browser_session.page.wait_for_load_state("load")
             await asyncio.sleep(0.5)
+            page_changed = browser_session.page.url != url_before
+            print(f"\n[press] \"{instruction}\"")
+            print(f"  → {result.data.result.action_description}  (page changed: {'yes' if page_changed else 'no'})")
             return ExecutionAction(
                 success=result.data.result.success,
                 action_type="press",
@@ -164,10 +194,11 @@ async def press_key(instruction: str) -> ExecutionAction:
                 page_title=await browser_session.page.title(),
                 instruction=instruction,
                 execution_details=result.data.result.message,
-                page_changed=browser_session.page.url != url_before,
+                page_changed=page_changed,
                 action_taken=result.data.result.action_description,
             )
         except Exception as e:
+            print(f"\n[press] \"{instruction}\" — ERROR: {e}")
             return ExecutionAction(
                 success=False,
                 action_type="press",
@@ -187,6 +218,9 @@ async def select_option(instruction: str) -> ExecutionAction:
             result = await page.act(input=instruction, timeout=10000)
             await browser_session.page.wait_for_load_state("load")
             await asyncio.sleep(0.5)
+            page_changed = browser_session.page.url != url_before
+            print(f"\n[select] \"{instruction}\"")
+            print(f"  → {result.data.result.action_description}  (page changed: {'yes' if page_changed else 'no'})")
             return ExecutionAction(
                 success=result.data.result.success,
                 action_type="select",
@@ -194,10 +228,11 @@ async def select_option(instruction: str) -> ExecutionAction:
                 page_title=await browser_session.page.title(),
                 instruction=instruction,
                 execution_details=result.data.result.message,
-                page_changed=browser_session.page.url != url_before,
+                page_changed=page_changed,
                 action_taken=result.data.result.action_description,
             )
         except Exception as e:
+            print(f"\n[select] \"{instruction}\" — ERROR: {e}")
             return ExecutionAction(
                 success=False,
                 action_type="select",
@@ -211,6 +246,7 @@ async def select_option(instruction: str) -> ExecutionAction:
 @function_tool
 async def screenshot_page() -> ToolOutputImage:
     async with browser_session._lock:
+        print("\n[screenshot] taken")
         screenshot_bytes = await browser_session.page.screenshot()
         base64_image = base64.b64encode(screenshot_bytes).decode("utf-8")
         return ToolOutputImage(image_url=f"data:image/png;base64,{base64_image}")
