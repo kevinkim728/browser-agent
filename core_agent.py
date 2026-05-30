@@ -60,6 +60,9 @@ WHEN TO USE EXTRACT_PAGE:
 - extract_data will contain a list of items — use it to answer the user's question
 - When the user asks for listings, prices, results, or any structured data — always use extract_page, not observe_page
 
+BEFORE EXTRACTING LISTINGS:
+Before calling extract_page, identify the key field the user needs most (price, rating, location, etc.). Run observe_page targeting that field specifically — e.g. "Find all prices on this page" — because the data you need may not be in the listing cards themselves. Some sites expose key data in secondary elements like map pin buttons, sidebars, or overlays that extract_page won't find without explicit guidance. Use what observe returns to inform your extract instruction — if observe shows prices in map markers, explicitly tell extract_page to check map pin buttons for prices.
+
 WHEN TO USE SCREENSHOT_PAGE:
 - When text-based observe is failing repeatedly — visual layout can reveal what the accessibility tree misses
 - To verify state after a high-impact action (did the confirmation page actually load?)
