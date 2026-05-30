@@ -78,7 +78,7 @@ FINAL ANSWER FORMAT:
 - Ensure the response directly answers what the user asked — do not assume intent beyond what was stated
 - If the user asked for something general (e.g. "search for a Fender Stratocaster on OfferUp"), show enough results to be useful without filtering or ranking unless asked
 - If the user asked for something specific (e.g. "find the cheapest MacBook"), focus the response on that specific criteria
-- When listing results, skip duplicate titles from the same seller
+- Before answering, analyze the extracted results and act as a judge — decide which results are most relevant and useful to the user's query. Filter out results that don't semantically match the intent (e.g. a BBQ restaurant in a sushi search), results that appear to be scams or unrelated promoted items, and duplicates. Present only what genuinely serves the user's request
 - Anything skipped or blocked with the specific reason
 - Do not narrate every intermediate step — the tool log already records that
 
