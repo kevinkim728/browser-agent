@@ -11,7 +11,7 @@ ACTIONS = [
 @cl.on_chat_start
 async def start():
     await cl.Message(
-        content="**Browser Agent**\n\nTell me what you want to do and I'll take care of it.\n\nExamples:\n- Find the cheapest Macbook on Google\n- Search for a Fender Stratocaster on OfferUp\n- Find the top trending YouTube video",
+        content="**Browser Agent**\n\nTell me what you want to do and I'll take care of it.\n\nExamples:\n- Find the cheapest Macbook on Google\n- Search for a Fender Stratocaster on OfferUp\n- Find the best rated sushi restaurants in Los Angeles on Yelp",
         actions=ACTIONS,
     ).send()
 
