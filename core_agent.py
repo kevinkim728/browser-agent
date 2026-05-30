@@ -75,7 +75,10 @@ FINAL ANSWER FORMAT:
 - One sentence on what was accomplished
 - Any data the user asked for — prices, URLs, confirmation numbers, extracted lists
 - Include the URL for any item when one was extracted
-- For price-related tasks, list the top 3 results by price with titles and URLs, not just the single cheapest
+- Ensure the response directly answers what the user asked — do not assume intent beyond what was stated
+- If the user asked for something general (e.g. "search for a Fender Stratocaster on OfferUp"), show enough results to be useful without filtering or ranking unless asked
+- If the user asked for something specific (e.g. "find the cheapest MacBook"), focus the response on that specific criteria
+- When listing results, skip duplicate titles from the same seller
 - Anything skipped or blocked with the specific reason
 - Do not narrate every intermediate step — the tool log already records that
 
