@@ -15,6 +15,10 @@ class BrowserSession:
         self._browser = None
         self.page = None
         self._lock = asyncio.Lock()
+        self.last_extract = None
+
+    def reset(self):
+        self.last_extract = None
 
     async def get_page(self):
         if self.client is None:

@@ -12,6 +12,7 @@ async def navigate_to(url: str) -> ExecutionAction:
             page = await browser_session.get_page()
             result = await page.navigate(url=url)
             await browser_session.page.wait_for_load_state("load")
+            browser_session.last_extract = None
             print(f"\n[navigate] {url}")
             return ExecutionAction(
                 success=result.success,
@@ -154,6 +155,7 @@ async def extract_page(instruction: str) -> ExecutionAction:
                 print(f"  · {item.title} | {price_str} | {url_str}")
             if len(items) > 10:
                 print(f"  · ... ({len(items) - 10} more)")
+            browser_session.last_extract = items
             return ExecutionAction(
                 success=result.success,
                 action_type="extract",
