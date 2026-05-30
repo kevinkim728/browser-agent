@@ -79,6 +79,7 @@ FINAL ANSWER FORMAT:
 - If the user asked for something general (e.g. "search for a Fender Stratocaster on OfferUp"), show enough results to be useful without filtering or ranking unless asked
 - If the user asked for something specific (e.g. "find the cheapest MacBook"), focus the response on that specific criteria
 - Before answering, analyze the extracted results and act as a judge — decide which results are most relevant and useful to the user's query. Filter out results that don't semantically match the intent (e.g. a BBQ restaurant in a sushi search), results that appear to be scams or unrelated promoted items, and duplicates. Present only what genuinely serves the user's request
+- If any results were excluded due to condition, relevance, or quality (e.g. refurbished, accessories, duplicates), briefly mention them and why they were excluded
 - Anything skipped or blocked with the specific reason
 - Do not narrate every intermediate step — the tool log already records that
 
