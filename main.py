@@ -11,7 +11,7 @@ ACTIONS = [
 @cl.on_chat_start
 async def start():
     await cl.Message(
-        content="**Browser Agent**\n\nTell me what you want to do and I'll take care of it.\n\nExamples:\n- Find the cheapest Macbook\n- Search for a Fender Stratocaster on OfferUp\n- Find the top trending YouTube video",
+        content="**Browser Agent**\n\nTell me what you want to do and I'll take care of it.\n\nExamples:\n- Find the cheapest Macbook on Google\n- Search for a Fender Stratocaster on OfferUp\n- Find the top trending YouTube video",
         actions=ACTIONS,
     ).send()
 
@@ -35,6 +35,6 @@ async def on_message(message: cl.Message):
         await cl.Message(content=f"Something went wrong: {str(e)}", actions=ACTIONS).send()
 
 
-@cl.on_stop
-async def stop():
+@cl.on_chat_end
+async def on_chat_end():
     await browser_session.close()

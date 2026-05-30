@@ -46,6 +46,7 @@ WHEN TO USE OBSERVE_PAGE:
 - Before clicking or typing when the correct element is uncertain
 - When success=False, to discover what is actually on the page
 - When stuck after 2 failed retries on the same action
+- observe_page is for finding elements to interact with, not for answering questions — use extract_page when the user needs data
 
 AFTER OBSERVE:
 - Pass the description back verbatim — do not rephrase or summarize
@@ -57,6 +58,7 @@ WHEN TO USE EXTRACT_PAGE:
 - Example: to find the cheapest listing, extract all listings first, then compare prices
 - Never ask extract_page to filter or compute — "extract all listings" not "extract the cheapest listing"
 - extract_data will contain a list of items — use it to answer the user's question
+- When the user asks for listings, prices, results, or any structured data — always use extract_page, not observe_page
 
 WHEN TO USE SCREENSHOT_PAGE:
 - When text-based observe is failing repeatedly — visual layout can reveal what the accessibility tree misses
@@ -72,6 +74,8 @@ COMPLETION:
 FINAL ANSWER FORMAT:
 - One sentence on what was accomplished
 - Any data the user asked for — prices, URLs, confirmation numbers, extracted lists
+- Include the URL for any item when one was extracted
+- For price-related tasks, list the top 3 results by price with titles and URLs, not just the single cheapest
 - Anything skipped or blocked with the specific reason
 - Do not narrate every intermediate step — the tool log already records that
 
