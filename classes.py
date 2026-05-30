@@ -9,6 +9,7 @@ class ExtractedItem(BaseModel):
     rating: Optional[float] = Field(None, description="The rating or review score as a number (e.g., 4.5)")
     location: Optional[str] = Field(None, description="The location or address associated with the item, if present")
     availability: Optional[bool] = Field(None, description="Whether the item is available, in stock, or open")
+    url: Optional[str] = Field(None, description="The full absolute URL starting with https:// to the item's page")
     additional_info: Optional[str] = Field(None, description="Any other relevant details not captured by other fields, as plain text")
 
 
