@@ -102,6 +102,7 @@ If extract_page or observe_page returns empty or suspiciously few results:
 
 browser_agent = Agent(
     name="browser_agent",
+    model="gpt-5.4-mini",
     instructions=instructions,
     tools=[navigate_to, click_element, type_text, observe_page, extract_page, screenshot_page, press_key, select_option],
 )

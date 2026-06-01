@@ -1,5 +1,7 @@
 import chainlit as cl
 from agents import Runner, trace
+from agents.stream_events import RunItemStreamEvent
+from agents.items import ToolCallItem
 from core_agent import browser_agent
 from session import browser_session
 
@@ -51,7 +53,12 @@ async def on_message(message: cl.Message):
     print(f"\n[prompt]\n{user_input}\n")
     try:
         with trace("browser automation"):
-            result = await Runner.run(browser_agent, user_input)
+            result = Runner.run_streamed(browser_agent, user_input)
+            async for event in result.stream_events():
+                if isinstance(event, RunItemStreamEvent) and isinstance(event.item, ToolCallItem):
+                    tool_name = event.item.tool_name or "unknown"
+                    progress.content = f"Working on it... `{tool_name}`"
+                    await progress.update()
         await cl.Message(content=result.final_output, actions=ACTIONS).send()
     except Exception as e:
         await cl.Message(content=f"Something went wrong: {str(e)}", actions=ACTIONS).send()
