@@ -2,7 +2,7 @@
 
 A web-based chat interface for automating browser interactions using natural language. Type a command like "Find the cheapest MacBook on Amazon" and an AI agent controls a real browser to complete it.
 
-**[Watch the demo](https://drive.google.com/file/d/1fr7Td3-7IL02plEryfs3EgH2mwp1S_qM/view?usp=sharing)** | **[Try the interactive demo](https://huggingface.co/spaces/kevinkim728/browser-agent-demo)**
+**[Watch the demo](https://drive.google.com/file/d/1mmFthsF8y7oKsqKJ5yBo3hbBdRHa_BTm/view?usp=sharing)** | **[Try the interactive demo](https://huggingface.co/spaces/kevinkim728/browser-agent-demo)**
 
 ## Overview
 
